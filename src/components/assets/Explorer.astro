@@ -27,7 +27,12 @@
     <path d="M-12-51C-18-42-15-32-5-31C9-27 20-31 18-45L16-51Z" />
     <path d="M-14-49L-15-36L-10-36L-8-42L-6-40L-2-47Z" fill="currentColor" />
     <path d="M-10-41C-16-46-18-36-11-36" />
-    <path d="M3-41V-39M13-42V-40" stroke-width="2.8" />
+    <path d="M3-41V-39" stroke-width="2.8" />
+    <path class="open-eye" d="M13-42V-40" stroke-width="2.8" />
+    <g class="wink" opacity="0" fill="none" stroke-width="1.9">
+      <path d="M15-43Q12-42.5 10-40.5L15-39.5" />
+      <path d="M23-42L29-45M24-38L29-37" />
+    </g>
     <path d="M6-35Q9-32 12-36" fill="none" stroke-width="1.75" />
     <!-- Trail hat -->
     <path d="M-16-51Q-15-66-9-65Q-5-64 1-66Q13-70 16-52Z" fill="var(--lime)" />
@@ -35,3 +40,18 @@
     <path d="M-16-52Q-30-49-19-46C-6-43 17-46 24-51Q26-55 15-53Q-1-49-16-52Z" fill="var(--lime)" />
   </g>
 </g>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    [data-finished] .open-eye { animation: close-eye 550ms 80ms; }
+    [data-finished] .wink { animation: wink 550ms 80ms; }
+  }
+
+  @keyframes close-eye {
+    15%, 85% { opacity: 0; }
+  }
+
+  @keyframes wink {
+    15%, 85% { opacity: 1; }
+  }
+</style>

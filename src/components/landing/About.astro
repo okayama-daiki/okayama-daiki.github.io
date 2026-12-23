@@ -5,11 +5,11 @@ import GraphExploration from "@/components/landing/GraphExploration.astro";
 ---
 
 <section class="scroll-mt-24" id="about">
-  <Wrapper variant="standard" class="pb-12 pt-28 lg:pb-24 lg:pt-40">
-    <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-4">
+  <Wrapper variant="standard" class="about-panel pb-12 pt-28 lg:pb-24 lg:pt-40">
+    <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-4">
       <div class="lg:col-start-2">
         <Text tag="p" variant="textSM" class="text-base-600 dark:text-base-300">
-          About<br />Hyogo, Japan
+          About
         </Text>
       </div>
       <Text tag="h1" variant="textXL" class="font-semibold leading-snug tracking-tighter text-base-900 dark:text-white lg:col-span-2">
@@ -26,21 +26,48 @@ import GraphExploration from "@/components/landing/GraphExploration.astro";
         class="aspect-square w-full rounded-4xl object-cover lg:col-span-2"
         loading="lazy"
       />
-      <div class="flex flex-col gap-6 text-base leading-relaxed text-base-600 dark:text-base-300 lg:col-span-2 lg:self-stretch">
-        <p>
-          I am a master's student in Japan. I occasionally take on software development contracts from{" "}
-          <a href="https://dakken.co.jp" target="_blank" rel="noreferrer">Dakken LLC.</a>,
-          a student-run company focused on data analysis and software development.
+      <div class="bio flex flex-col gap-6 text-base leading-relaxed text-pretty text-base-600 dark:text-base-300 lg:col-span-2 lg:self-stretch">
+        <p class="max-sm:text-balance">
+          I’m a software engineer based in Japan. I do contract work for{" "}
+          <a href="https://dakken.co.jp" target="_blank" rel="noreferrer" class="whitespace-nowrap">Dakken LLC</a>{" "}
+          and will join <a href="https://www.flect.co.jp/" target="_blank" rel="noreferrer">FLECT</a> in <span class="whitespace-nowrap">April 2027</span>.
         </p>
         <p>
-          I received my bachelor's degree in Social Information Science from the{" "}
-          <a href="https://www.u-hyogo.ac.jp/english/" target="_blank" rel="noreferrer">University of Hyogo</a>.
-          I am now a master's student at its{" "}
-          <a href="https://u-hyogo-gsis.org/en/" target="_blank" rel="noreferrer">Graduate School of Information Science</a>,
-          where I study exploration problems under incomplete information.
+          I earned my bachelor’s degree in Social Information Science from the{" "}
+          <a href="https://www.u-hyogo.ac.jp/english/" target="_blank" rel="noreferrer" class="whitespace-nowrap">University of Hyogo</a>.
+          My <a href="https://u-hyogo-gsis.org/en/" target="_blank" rel="noreferrer">graduate research</a>{" "}
+          there has focused on exploration problems under incomplete information.
         </p>
         <GraphExploration />
       </div>
     </div>
   </Wrapper>
 </section>
+
+<style>
+  @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    /* A bottom-sticky panel lets tall profiles scroll into view before pinning. */
+    #about:not([data-explored])::before {
+      content: "";
+      display: block;
+      height: clamp(50rem, 140svh, 90rem);
+    }
+
+    #about:not([data-explored]) > :global(.about-panel) {
+      position: sticky;
+      bottom: 0;
+    }
+
+    #about > :global(.about-panel) {
+      min-height: 100dvh;
+      padding-bottom: 3rem;
+    }
+
+    /* Scroll the heading clear of the nav if it won't fit above the portrait. */
+    @media (width < 64rem), (height < clamp(47rem, 50vw + 9.5rem, 57rem)) {
+      .bio {
+        min-height: calc(100dvh - 8.5rem);
+      }
+    }
+  }
+</style>

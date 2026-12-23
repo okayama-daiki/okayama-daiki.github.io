@@ -27,44 +27,54 @@ const edges = connections.map(([a, b], i) => {
 });
 ---
 
-<svg
-  class="my-auto block w-full text-base-900 dark:text-base-100"
-  viewBox="0 0 540 306"
-  role="img"
-  aria-label="How fast can I explore this whole place? A hiker discovers paths one vertex at a time, backtracks at the rightmost vertex, and returns to the start after visiting every vertex."
-  stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"
-  data-exploration
-  data-walk={JSON.stringify(walk)}
->
-  <g class="origin-[50%_12%] sm:scale-80">
-    <ExplorationQuestion />
-  </g>
+<div class="exploration @container relative my-auto w-full">
+  <svg
+    class="block w-full text-base-900 dark:text-base-100"
+    viewBox="0 0 540 306"
+    role="img"
+    aria-label="How fast can I see it all? A hiker discovers paths one vertex at a time, backtracks at the rightmost vertex, and returns to the start after visiting every vertex."
+    stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"
+    data-exploration
+    data-walk={JSON.stringify(walk)}
+  >
+    <g class="origin-[50%_12%] scale-85 @sm:scale-70 @lg:scale-60 @xl:scale-55 @3xl:scale-45">
+      <ExplorationQuestion />
+    </g>
 
-  <g stroke-width="1.8">
-    <!-- Little landmarks sketched in the margins of the map. -->
-    <path transform="translate(-4 -20)" d="M26 138Q41 134 76 137M43 135L44 123M43 93L30 116L36 115L26 129L56 126L49 115L55 115ZM65 136V127M65 108L55 122H60L54 131L75 129L70 121L74 120Z" />
-    <path transform="translate(5 -20)" d="M437 117L461 83L486 116M474 98L488 89L511 118M450 101L458 99L462 105L467 98L474 100M443 118Q467 115 503 119M455 107L451 112M458 110L456 113" />
-    <path d="M72 266L69 259M75 266Q76 256 81 254M79 266L84 262M266 272L263 267M270 272L274 263M489 249L490 242M485 250L481 244M493 248L499 243" />
-    <path d="M195 91Q200 89 204 96Q206 89 212 89M222 79Q225 78 228 82Q231 77 235 77" />
-  </g>
+    <g stroke-width="1.8">
+      <!-- Little landmarks sketched in the margins of the map. -->
+      <path transform="translate(-4 -20)" d="M26 138Q41 134 76 137M43 135L44 123M43 93L30 116L36 115L26 129L56 126L49 115L55 115ZM65 136V127M65 108L55 122H60L54 131L75 129L70 121L74 120Z" />
+      <path transform="translate(5 -20)" d="M437 117L461 83L486 116M474 98L488 89L511 118M450 101L458 99L462 105L467 98L474 100M443 118Q467 115 503 119M455 107L451 112M458 110L456 113" />
+      <path d="M72 266L69 259M75 266Q76 256 81 254M79 266L84 262M266 272L263 267M270 272L274 263M489 249L490 242M485 250L481 244M493 248L499 243" />
+      <path d="M195 91Q200 89 204 96Q206 89 212 89M222 79Q225 78 228 82Q231 77 235 77" />
+    </g>
 
-  {edges.map(({ d, reveal, from, to }) => (
-    <path d={d} data-edge={`${from}-${to}`} data-reveal={reveal} pathLength="1" stroke-dasharray="1 2" stroke-linecap="butt" />
-  ))}
-  {vertices.map(([x, y], i) => {
-    const reveal = Math.min(...edges.filter(e => e.from === i || e.to === i).map(e => e.reveal));
-    return (
-      <g transform={`translate(${x} ${y}) rotate(${i * 37})`} data-reveal={reveal}>
-        <path d="M-1-8C10-9 11 7 1 8C-10 10-12-7 0-8Z" fill="var(--paper)" />
-        <path d="M-1-5C6-6 7 5 0 5C-7 6-7-5-1-5Z" fill="currentColor" stroke="none" data-visit={walk.indexOf(i)} />
-      </g>
-    );
-  })}
-  <g data-position transform={`translate(${vertices[0][0]} ${vertices[0][1] - 5})`}>
-    <Explorer />
-    <path data-turn opacity="0" d="M22-64L27-74M28-59L38-63M31-52L38-51" />
-  </g>
-</svg>
+    {edges.map(({ d, reveal, from, to }) => (
+      <path d={d} data-edge={`${from}-${to}`} data-reveal={reveal} pathLength="1" stroke-dasharray="1 2" stroke-linecap="butt" />
+    ))}
+    {vertices.map(([x, y], i) => {
+      const reveal = Math.min(...edges.filter(e => e.from === i || e.to === i).map(e => e.reveal));
+      return (
+        <g transform={`translate(${x} ${y}) rotate(${i * 37})`} data-reveal={reveal}>
+          <path d="M-1-8C10-9 11 7 1 8C-10 10-12-7 0-8Z" fill="var(--paper)" />
+          <path d="M-1-5C6-6 7 5 0 5C-7 6-7-5-1-5Z" fill="currentColor" stroke="none" data-visit={walk.indexOf(i)} />
+        </g>
+      );
+    })}
+    <g data-position transform={`translate(${vertices[0][0]} ${vertices[0][1] - 5})`}>
+      <Explorer />
+      <path data-turn opacity="0" d="M22-64L27-74M28-59L38-63M31-52L38-51" />
+    </g>
+  </svg>
+  <button
+    type="button"
+    data-replay
+    hidden
+    aria-label="Replay exploration"
+    title="Replay exploration"
+    class="absolute inset-0 cursor-pointer aria-disabled:cursor-default"
+  ></button>
+</div>
 
 <style>
   [data-exploration] {
@@ -79,8 +89,12 @@ const edges = connections.map(([a, b], i) => {
       --wash: var(--color-base-700);
     }
   }
-  /* Keep unexplored paths out of the first frame while the script loads. */
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    [data-exploration] { max-height: calc(100svh - 8rem); }
+    @media (aspect-ratio > 2/1) {
+      .exploration { margin-bottom: 0; }
+    }
+    /* Keep unexplored paths out of the first frame while the script loads. */
     [data-edge]:not([data-reveal="0"]) { stroke-dashoffset: 1; }
     g[data-reveal]:not([data-reveal="0"]), [data-visit]:not([data-visit="0"]) { opacity: 0; }
   }
@@ -88,6 +102,7 @@ const edges = connections.map(([a, b], i) => {
 
 <script>
   const map = document.querySelector<SVGSVGElement>("[data-exploration]")!;
+  const replay = document.querySelector<HTMLButtonElement>("[data-replay]")!;
   const walk: number[] = JSON.parse(map.dataset.walk!);
   const paths = walk.slice(1).map((to, i) => {
     const from = walk[i];
@@ -105,17 +120,49 @@ const edges = connections.map(([a, b], i) => {
   const body = map.querySelector("[data-body]")!;
   const arm = map.querySelector("[data-arm]")!;
   const [left, right] = map.querySelectorAll("[data-leg]");
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const section = map.closest("#about")!;
+  const panel = map.closest(".about-panel")!;
   const clamp = (value: number) => Math.max(0, Math.min(1, value));
   const revealTime = 0.18;
   let previousStep = -1;
+  let completed = false;
+  let releaseTimer: number;
+  const observer = new ResizeObserver(update);
 
-  function draw() {
-    const { top, height } = map.getBoundingClientRect();
-    const pageTop = top + window.scrollY;
-    const start = Math.max(0, pageTop + height * 0.9 - window.innerHeight);
-    const end = Math.max(start + 200, pageTop - 80);
-    const progress = reducedMotion.matches ? 1 : clamp((window.scrollY - start) / (end - start));
+  function release() {
+    window.clearTimeout(releaseTimer);
+    window.removeEventListener("scroll", update);
+    window.removeEventListener("resize", update);
+    observer.disconnect();
+
+    // Remove the extra scroll distance without moving the content in view.
+    const distance = section.getBoundingClientRect().height - panel.getBoundingClientRect().height;
+    const top = window.scrollY - distance;
+    section.setAttribute("data-explored", "");
+    if (distance > 0) window.scrollTo({ top, behavior: "instant" });
+    replay.hidden = false;
+  }
+
+  function update() {
+    // Only the panel's displacement inside About advances the walk.
+    const track = section.getBoundingClientRect();
+    const frame = panel.getBoundingClientRect();
+    const distance = track.height - frame.height;
+    const progress = distance > 0 ? clamp((frame.top - track.top) / distance) : 1;
+    if (!completed) draw(progress);
+
+    // Let momentum and smooth anchor navigation settle before changing scrollY.
+    // If the reader reverses direction first, release instead of rewinding.
+    if (progress === 1 && distance > 0) {
+      completed = true;
+      window.clearTimeout(releaseTimer);
+      releaseTimer = window.setTimeout(release, 120);
+    } else if (completed || distance === 0) {
+      release();
+    }
+  }
+
+  function draw(progress: number) {
     const step = progress * paths.length;
     if (step === previousStep) return;
     previousStep = step;
@@ -130,6 +177,7 @@ const edges = connections.map(([a, b], i) => {
     turn.setAttribute("opacity", turningBack && t === 0 ? "1" : "0");
 
     const stride = -Math.cos(t * 2 * Math.PI);
+    body.toggleAttribute("data-finished", progress === 1);
     left.setAttribute("transform", `rotate(${-24 * stride} -4 -15)`);
     right.setAttribute("transform", `rotate(${24 * stride} 4 -15)`);
     body.setAttribute("transform", `translate(0 ${2.5 * (Math.abs(stride) - 1)})`);
@@ -146,8 +194,24 @@ const edges = connections.map(([a, b], i) => {
     }
   }
 
-  draw();
-  window.addEventListener("scroll", draw, { passive: true });
-  window.addEventListener("resize", draw);
-  reducedMotion.addEventListener("change", draw);
+  // Replays use elapsed time, leaving normal page scrolling intact.
+  replay.addEventListener("click", () => {
+    if (replay.ariaDisabled === "true") return;
+    replay.ariaDisabled = "true";
+    const start = performance.now();
+    const duration = paths.length * 600;
+    draw(0);
+    function animate(now: number) {
+      const progress = clamp((now - start) / duration);
+      draw(progress);
+      if (progress < 1) requestAnimationFrame(animate);
+      else replay.ariaDisabled = "false";
+    }
+    requestAnimationFrame(animate);
+  });
+
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  observer.observe(section);
+  update();
 </script>
