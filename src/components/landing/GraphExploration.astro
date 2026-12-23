@@ -1,0 +1,153 @@
+---
+import Explorer from "@/components/assets/Explorer.astro";
+import ExplorationQuestion from "@/components/assets/ExplorationQuestion.astro";
+
+const vertices = [
+  [239, 202], [359, 145], [486, 204], [419, 259],
+  [311, 248], [143, 148], [52, 216], [148, 270],
+];
+const connections = [
+  [0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [1, 3],
+  [0, 5], [5, 6], [6, 7], [7, 0], [5, 7],
+];
+// Taking the fork to 3 first leaves no new neighbors at 2. Retrace 2 → 3.
+const walk = [0, 1, 3, 2, 3, 4, 0, 5, 6, 7, 0];
+const edges = connections.map(([a, b], i) => {
+  // Draw each edge outward from the first endpoint visited.
+  const [from, to] = walk.indexOf(a) < walk.indexOf(b) ? [a, b] : [b, a];
+  const [x, y] = vertices[from];
+  const [u, v] = vertices[to];
+  const dx = u - x;
+  const dy = v - y;
+  const bend = i % 2 ? 0.045 : -0.055;
+  const reveal = walk.indexOf(from);
+  const d = `M${x} ${y} c${Math.round(dx * .28 - dy * bend)} ${Math.round(dy * .28 + dx * bend)}
+    ${Math.round(dx * .64 + dy * bend)} ${Math.round(dy * .64 - dx * bend)} ${dx} ${dy}`;
+  return { from, to, d, reveal };
+});
+---
+
+<svg
+  class="my-auto block w-full text-base-900 dark:text-base-100"
+  viewBox="0 0 540 306"
+  role="img"
+  aria-label="How fast can I explore this whole place? A hiker discovers paths one vertex at a time, backtracks at the rightmost vertex, and returns to the start after visiting every vertex."
+  stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"
+  data-exploration
+  data-walk={JSON.stringify(walk)}
+>
+  <g class="origin-[50%_12%] sm:scale-80">
+    <ExplorationQuestion />
+  </g>
+
+  <g stroke-width="1.8">
+    <!-- Little landmarks sketched in the margins of the map. -->
+    <path transform="translate(-4 -20)" d="M26 138Q41 134 76 137M43 135L44 123M43 93L30 116L36 115L26 129L56 126L49 115L55 115ZM65 136V127M65 108L55 122H60L54 131L75 129L70 121L74 120Z" />
+    <path transform="translate(5 -20)" d="M437 117L461 83L486 116M474 98L488 89L511 118M450 101L458 99L462 105L467 98L474 100M443 118Q467 115 503 119M455 107L451 112M458 110L456 113" />
+    <path d="M72 266L69 259M75 266Q76 256 81 254M79 266L84 262M266 272L263 267M270 272L274 263M489 249L490 242M485 250L481 244M493 248L499 243" />
+    <path d="M195 91Q200 89 204 96Q206 89 212 89M222 79Q225 78 228 82Q231 77 235 77" />
+  </g>
+
+  {edges.map(({ d, reveal, from, to }) => (
+    <path d={d} data-edge={`${from}-${to}`} data-reveal={reveal} pathLength="1" stroke-dasharray="1 2" stroke-linecap="butt" />
+  ))}
+  {vertices.map(([x, y], i) => {
+    const reveal = Math.min(...edges.filter(e => e.from === i || e.to === i).map(e => e.reveal));
+    return (
+      <g transform={`translate(${x} ${y}) rotate(${i * 37})`} data-reveal={reveal}>
+        <path d="M-1-8C10-9 11 7 1 8C-10 10-12-7 0-8Z" fill="var(--paper)" />
+        <path d="M-1-5C6-6 7 5 0 5C-7 6-7-5-1-5Z" fill="currentColor" stroke="none" data-visit={walk.indexOf(i)} />
+      </g>
+    );
+  })}
+  <g data-position transform={`translate(${vertices[0][0]} ${vertices[0][1] - 5})`}>
+    <Explorer />
+    <path data-turn opacity="0" d="M22-64L27-74M28-59L38-63M31-52L38-51" />
+  </g>
+</svg>
+
+<style>
+  [data-exploration] {
+    --paper: white;
+    --lime: var(--color-accent-300);
+    --wash: var(--color-base-200);
+  }
+  @media (prefers-color-scheme: dark) {
+    [data-exploration] {
+      --paper: var(--color-base-950);
+      --lime: var(--color-accent-700);
+      --wash: var(--color-base-700);
+    }
+  }
+  /* Keep unexplored paths out of the first frame while the script loads. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    [data-edge]:not([data-reveal="0"]) { stroke-dashoffset: 1; }
+    g[data-reveal]:not([data-reveal="0"]), [data-visit]:not([data-visit="0"]) { opacity: 0; }
+  }
+</style>
+
+<script>
+  const map = document.querySelector<SVGSVGElement>("[data-exploration]")!;
+  const walk: number[] = JSON.parse(map.dataset.walk!);
+  const paths = walk.slice(1).map((to, i) => {
+    const from = walk[i];
+    const edge = `${from}-${to}`;
+    const path = map.querySelector<SVGPathElement>(`[data-edge="${edge}"], [data-edge="${to}-${from}"]`)!;
+    const reverse = path.dataset.edge !== edge;
+    const length = path.getTotalLength();
+    const goesRight = path.getPointAtLength(0).x < path.getPointAtLength(length).x;
+    return { path, length, reverse, facing: goesRight !== reverse ? 1 : -1 };
+  });
+  const discoveries = map.querySelectorAll<SVGElement>("[data-reveal]");
+  const visits = map.querySelectorAll<SVGElement>("[data-visit]");
+  const explorer = map.querySelector("[data-position]")!;
+  const turn = map.querySelector("[data-turn]")!;
+  const body = map.querySelector("[data-body]")!;
+  const arm = map.querySelector("[data-arm]")!;
+  const [left, right] = map.querySelectorAll("[data-leg]");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const clamp = (value: number) => Math.max(0, Math.min(1, value));
+  const revealTime = 0.18;
+  let previousStep = -1;
+
+  function draw() {
+    const { top, height } = map.getBoundingClientRect();
+    const pageTop = top + window.scrollY;
+    const start = Math.max(0, pageTop + height * 0.9 - window.innerHeight);
+    const end = Math.max(start + 200, pageTop - 80);
+    const progress = reducedMotion.matches ? 1 : clamp((window.scrollY - start) / (end - start));
+    const step = progress * paths.length;
+    if (step === previousStep) return;
+    previousStep = step;
+    const index = Math.min(Math.floor(step), paths.length - 1);
+    const { path, length, reverse, facing } = paths[index];
+    const turningBack = walk[index - 1] === walk[index + 1];
+    const hold = turningBack ? 0.35 : revealTime;
+    const t = clamp((step - index - hold) / (1 - hold));
+    const { x, y } = path.getPointAtLength((reverse ? 1 - t : t) * length);
+    const lift = 5 * (1 - Math.sin(Math.PI * t));
+    explorer.setAttribute("transform", `translate(${x} ${y - lift}) scale(${facing} 1)`);
+    turn.setAttribute("opacity", turningBack && t === 0 ? "1" : "0");
+
+    const stride = -Math.cos(t * 2 * Math.PI);
+    left.setAttribute("transform", `rotate(${-24 * stride} -4 -15)`);
+    right.setAttribute("transform", `rotate(${24 * stride} 4 -15)`);
+    body.setAttribute("transform", `translate(0 ${2.5 * (Math.abs(stride) - 1)})`);
+    arm.setAttribute("transform", `rotate(${-10 * stride} 6 -25)`);
+
+    for (const item of discoveries) {
+      const reveal = Number(item.dataset.reveal);
+      const amount = reveal === 0 ? 1 : clamp((step - reveal) / revealTime);
+      if (item instanceof SVGPathElement) item.style.strokeDashoffset = String(1 - amount);
+      else item.style.opacity = String(clamp(amount * 3 - 2));
+    }
+    for (const dot of visits) {
+      dot.style.opacity = step >= Number(dot.dataset.visit) ? "1" : "0";
+    }
+  }
+
+  draw();
+  window.addEventListener("scroll", draw, { passive: true });
+  window.addEventListener("resize", draw);
+  reducedMotion.addEventListener("change", draw);
+</script>
