@@ -1,6 +1,8 @@
 // 新しく読んだ本は配列の先頭に追加します。
 // favorite と note は、付けたい本にだけ追加すれば大丈夫です。
 export const books = [
+    { title: "偽医者がいる村", author: "藤ノ木優", isbn: "9784041148662", category: "Fiction" },
+    { title: "憂鬱な恋の忘れ方", author: "カツセマサヒコ", isbn: "9784344046634", category: "Fiction" },
     { title: "凍りのくじら", author: "辻村深月", isbn: "9784062762007", category: "Fiction" },
     { title: "みずいらず", author: "染井為人", isbn: "9784396636883", category: "Fiction" },
     { title: "羊の国の「イリヤ」", author: "福澤徹三", isbn: "9784094071337", category: "Fiction" },
